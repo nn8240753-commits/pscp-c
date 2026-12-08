@@ -1,0 +1,169 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+/* Structure and Union */
+struct Patient
+{
+    char name[50];
+    int age, symptoms, riskScore;
+    float health[3][2];
+
+    union Contact
+    {
+        long long phone;
+        char email[50];
+    } contact;
+};
+
+/* Recursive Function */
+int countBits(int n)
+{
+    if (n == 0)
+        return 0;
+    return (n & 1) + countBits(n >> 1);
+}
+
+/* Pointer Parameter Passing */
+void addPoints(int *score, int points)
+{
+    *score += points;
+}
+
+/* Structure Passing */
+void display(struct Patient p)
+{
+    printf("\nName: %s\nAge: %d\nRisk Score: %d\n",
+           p.name, p.age, p.riskScore);
+
+    if (p.riskScore < 30)
+        printf("Risk Level: Low\n");
+    else if (p.riskScore < 60)
+        printf("Risk Level: Moderate\n");
+    else
+        printf("Risk Level: High\n");
+}
+
+int main()
+{
+    int n, i, j, choice, score, symptomCount;
+    float dailyScore[3];
+    char message[100];
+    FILE *fp;
+    struct Patient *p;
+
+    /* Dynamic Memory Allocation */
+    printf("Enter Number of Patients: ");
+    scanf("%d", &n);
+
+    if (n <= 0 || n > 1000)
+        return 0;
+
+    p = (struct Patient *)malloc(n * sizeof(struct Patient));
+
+    if (p == NULL)
+        return 0;
+
+    for (i = 0; i < n; i++)
+    {
+        score = 0;
+
+        printf("\nEnter Name: ");
+        scanf(" %49[^\n]", p[i].name);
+
+        printf("Enter Age: ");
+        scanf("%d", &p[i].age);
+
+        /* Bitwise Operator */
+        printf("Enter Symptoms (1-Fever, 2-Cough, 4-Headache, 8-Tiredness): ");
+        scanf("%d", &p[i].symptoms);
+
+        if (p[i].symptoms < 0 || p[i].symptoms > 15)
+        {
+            free(p);
+            return 0;
+        }
+
+        /* Recursive Solution and Arithmetic */
+        symptomCount = countBits(p[i].symptoms);
+        addPoints(&score, symptomCount * 10);
+
+        /* 2D Array and Branching */
+        for (j = 0; j < 3; j++)
+        {
+            printf("Enter Sleep Hours and Water Glasses for Day %d: ", j + 1);
+            scanf("%f %f", &p[i].health[j][0],
+                            &p[i].health[j][1]);
+
+            if (p[i].health[j][0] < 6)
+                addPoints(&score, 5);
+
+            if (p[i].health[j][1] < 5)
+                addPoints(&score, 5);
+        }
+
+        /* 1D Array and Looping */
+        for (j = 0; j < 3; j++)
+            dailyScore[j] = p[i].health[j][0] +
+                            p[i].health[j][1];
+
+        p[i].riskScore = score;
+
+        /* String Functions */
+        if (score < 30)
+            strcpy(message, "Low Risk");
+        else if (score < 60)
+            strcpy(message, "Moderate Risk");
+        else
+            strcpy(message, "High Risk");
+
+        printf("\n%s\n", message);
+        printf("Length: %zu\n", strlen(message));
+
+        if (strcmp(message, "Low Risk") == 0)
+            printf("Continue Healthy Habits!\n");
+
+        strcat(message, " - Complete");
+        printf("%s\n", message);
+
+        /* Union and Switch Statement */
+        printf("1.Phone  2.Email: ");
+        scanf("%d", &choice);
+
+        switch (choice)
+        {
+            case 1:
+                printf("Enter Phone: ");
+                scanf("%lld", &p[i].contact.phone);
+                break;
+
+            case 2:
+                printf("Enter Email: ");
+                scanf("%49s", p[i].contact.email);
+                break;
+
+            default:
+                printf("Invalid Choice!\n");
+        }
+
+        /* Structure Display */
+        display(p[i]);
+
+        /* File Handling */
+        fp = fopen("health_report.txt", "a");
+
+        if (fp != NULL)
+        {
+            fprintf(fp, "%s %d %d\n",
+                    p[i].name, p[i].age, p[i].riskScore);
+            fclose(fp);
+        }
+    }
+
+    printf("\nReport Saved Successfully!");
+
+    /* Free Dynamic Memory */
+    free(p);
+
+    return 0;
+}
